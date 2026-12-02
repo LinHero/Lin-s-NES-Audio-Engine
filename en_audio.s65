@@ -10,7 +10,7 @@ Maintains:		A, X, -, F
 Destroys:		-, -, Y, -
 
 Arguments:
-	Y		= SFX ID
+	Y		= SFX ID * 4
 Returns:
 		Nothing
 */
@@ -63,7 +63,7 @@ Returns:
 		endif
 	txa
 	axs #< -4
-	until cpx #14 == carry set
+	until cpx #16 == carry set
 	pla
 	rts
 	
@@ -94,9 +94,9 @@ Returns:
 		mb zSound_Buffer_Priority := a
 	endif
 	
-	if ldy zSound_Buffer_ID != zero
-		mb zNMI_Var + 6 := dMusic_Defs - 2[ y ]
-		mb zNMI_Var + 7 := dMusic_Defs - 1[ y ]
+	if ldy zMusic_Buffer_ID != zero
+		mb zNMI_Var + 6 := dMusic_Defs[ y - 2 ]
+		mb zNMI_Var + 7 := dMusic_Defs[ y - 1 ]
 		
 		ldx #2
 		jsr load_audio_dat
@@ -117,6 +117,7 @@ Returns:
 		;Update sound
 		if lsr zAPU_Sound == carry set
 			jsr iterate_chn
+			cmp #%0000_1000			;This sets the carry IF A is NOT zero
 			ora zAPU_Sound
 			sta zAPU_Sound
 		endif
@@ -164,8 +165,8 @@ Returns:
 		jsr tremolo_update
 		
 	@play_audio:
+	;Stops music from playing if sound is playing on this channel
 	if lda (zNMI_Var + 0) == minus clear
-		;Stops music from playing is sound is playing on this channel
 		if lda wAudio_Period_Index[ x ] != zero
 			
 			ldy zNMI_Var + 2
